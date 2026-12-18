@@ -16,12 +16,23 @@ def fetch(output_bucket: str, output_loc: str) -> None:
     :param output_loc: blob name where data should be written on GCS
     :return: None
     """
+    headers = {
+        # Zenodo recommends a custom User-Agent with contact info
+        # So it doesn't think we're a bot
+        # I'm using the CSET email rather than having our personal email in a repo
+        "User-Agent": "ROR-Data-Fetcher/1.0 (mailto:cset@georgetown.edu)",
+        "Accept": "application/json",
+    }
     resp = requests.get(
-        "https://zenodo.org/api/records/?communities=ror-data&sort=mostrecent"
+        "https://zenodo.org/api/records/?communities=ror-data&sort=mostrecent",
+        headers=headers,
+        timeout = 30
     )
+
+
     dataset_js = resp.json()
     latest_delivery = dataset_js["hits"]["hits"][0]["files"][0]["links"]["self"]
-    zip_resp = requests.get(latest_delivery)
+    zip_resp = requests.get(latest_delivery, headers=headers, timeout = 30)
     with tempfile.TemporaryDirectory() as td:
         zip_f = os.path.join(td, latest_delivery.split("/")[-1])
         print(zip_f)
