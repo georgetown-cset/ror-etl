@@ -26,13 +26,12 @@ def fetch(output_bucket: str, output_loc: str) -> None:
     resp = requests.get(
         "https://zenodo.org/api/records/?communities=ror-data&sort=mostrecent",
         headers=headers,
-        timeout = 30
+        timeout=30,
     )
-
 
     dataset_js = resp.json()
     latest_delivery = dataset_js["hits"]["hits"][0]["files"][0]["links"]["self"]
-    zip_resp = requests.get(latest_delivery, headers=headers, timeout = 30)
+    zip_resp = requests.get(latest_delivery, headers=headers, timeout=30)
     with tempfile.TemporaryDirectory() as td:
         zip_f = os.path.join(td, latest_delivery.split("/")[-1])
         print(zip_f)
